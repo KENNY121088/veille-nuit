@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veille de nuit</title>
+<meta name="description" content="Offres de veilleur de nuit en foyer autour de Buchelay jusqu'à Poissy.">
+<meta name="theme-color" content="#141b3d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Veille de nuit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : ciel de nuit bleu profond, accent ambre (lampe de veille). Bandeau titre + 3 repères, puis deux colonnes : offres à gauche, foyers à droite. */
+:root{
+  --bg:#eef1f8; --panel:#ffffff; --ink:#141b34; --mut:#5a6486; --line:#dbe1f0;
+  --night:#141b3d; --night2:#243069; --amber:#f2a93b; --amber-ink:#5a3600;
+  --ok:#0f7a55; --ok-bg:#dff5ec; --bad:#a3470f; --bad-bg:#fdebd9; --soft:#f5f7fc;
+  --f-d:"Sora",system-ui,sans-serif; --f-b:"DM Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1024; --panel:#141b3a; --ink:#eef1fc; --mut:#a2acd0; --line:#26305e;
+  --night:#0e1430; --night2:#1b2757; --amber:#f6b957; --amber-ink:#3a2300;
+  --ok:#5ee0ae; --ok-bg:#12382d; --bad:#ffb877; --bad-bg:#3d2714; --soft:#192148; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-b);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--night) 0%,var(--night2) 100%);color:#f2f4ff;padding:calc(36px + env(safe-area-inset-top)) clamp(16px,4vw,56px) 84px}
+.hero .stars{position:absolute;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 12% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 70%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 41% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 58% 62%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 66% 24%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 79% 74%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 5% 80%,#fff 50%,transparent 51%)}
+.moon{position:absolute;right:clamp(16px,6vw,110px);top:26px;width:92px;height:92px;border-radius:50%;background:var(--amber);box-shadow:0 0 70px 14px rgba(242,169,59,.35)}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--night2);transform:translate(26px,-12px);width:86px;height:86px}
+.hero-in{position:relative;max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between}
+.hero h1{margin:0;font:700 clamp(30px,4vw,46px)/1.1 var(--f-d);letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:10px 0 0;max-width:62ch;color:#c5cdf0;font-size:17px}
+.maj{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.1);font-size:14px;color:#e3e8ff}
+.maj i{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block}
+.go{font:700 18px var(--f-d);background:var(--amber);color:var(--amber-ink);border:0;border-radius:14px;padding:16px 30px;cursor:pointer;box-shadow:0 8px 24px rgba(242,169,59,.35);transition:transform .15s,box-shadow .15s}
+.go:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(242,169,59,.45)}
+.go:disabled{opacity:.7;cursor:wait;transform:none}
+.tiles{max-width:1500px;margin:-48px auto 0;padding:0 clamp(16px,4vw,56px);display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;box-shadow:0 10px 30px rgba(10,16,50,.12);display:flex;align-items:baseline;gap:14px}
+.tile b{font:700 40px/1 var(--f-d);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile span{color:var(--mut);font-size:15px;line-height:1.3}
+@media (max-width:760px){.tiles{grid-template-columns:1fr;margin-top:-40px}.moon{display:none}}
+main{max-width:1500px;margin:28px auto 56px;padding:0 clamp(16px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+h2{margin:0 0 14px;font:700 22px var(--f-d);letter-spacing:-.01em}
+h2 small{display:block;margin-top:4px;font:400 15px var(--f-b);color:var(--mut);letter-spacing:0}
+section+section{margin-top:32px}
+.offer{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px 24px;margin-bottom:14px;overflow:hidden}
+.offer::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--amber)}
+.offer.ok::before{background:var(--ok)}
+.offer.fait{opacity:.8}
+.offer.fait::before{background:var(--mut)}
+.offer h3{margin:0;font:700 18px/1.3 var(--f-d)}
+.offer .who{color:var(--mut);margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{font-size:14px;font-weight:500;padding:4px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent;font-weight:700}
+.pill.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent;font-weight:700}
+.offer .note{margin-top:12px;color:var(--mut);font-size:15px;max-width:70ch}
+.offer a.see{display:inline-block;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:3px solid var(--amber);padding-bottom:1px;margin-right:8px}
+.empty{background:var(--soft);border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.b{font:700 14px var(--f-b);border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.b:hover{border-color:var(--amber)}
+.b.main{background:var(--night);color:#fff;border-color:transparent}
+.b.good{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.cand{margin-top:12px}
+.cand textarea{width:100%;min-height:270px;font:15px/1.5 var(--f-b);padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical}
+.cand input{font:15px var(--f-b);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);min-width:200px}
+.cand .row{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.cand .row span{color:var(--mut);font-size:14px}
+.linkbtn{background:none;border:0;padding:0;font:600 15px var(--f-b);color:var(--mut);text-decoration:underline;cursor:pointer}
+.foyer{display:grid;grid-template-columns:1fr auto;gap:6px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.foyer h3{margin:0;font:700 16px/1.3 var(--f-d)}
+.foyer .where{color:var(--mut);font-size:14px}
+.foyer .min{grid-row:1/3;grid-column:2;text-align:right;font:700 22px/1 var(--f-d);font-variant-numeric:tabular-nums}
+.foyer .min small{display:block;margin-top:4px;font:400 13px var(--f-b);color:var(--mut)}
+.bar{grid-column:1/3;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),#e07a5f)}
+.tel{grid-column:1/3;font-weight:700;font-variant-numeric:tabular-nums}
+.tel span{font-weight:400;color:var(--mut)}
+.done{display:inline-block;margin-left:8px;font:700 12px var(--f-b);padding:2px 9px;border-radius:99px;background:var(--ok-bg);color:var(--ok);vertical-align:middle}
+.mailbox{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.mailbox .mut{color:var(--mut);font-size:14px}
+.mailbox code{display:block;margin-top:6px;font:500 15px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.copy{font:700 15px var(--f-d);background:var(--night);color:#fff;border:0;border-radius:12px;padding:10px 20px;cursor:pointer}
+.copy:hover{background:var(--night2)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="stars"></div><div class="moon" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div>
+      <h1>Veille de nuit</h1>
+      <p>Veilleuse et surveillante de nuit en foyer. CDD, vacations et intérim, jamais de CDI. De Buchelay jusqu'à Poissy.</p>
+      <div class="maj"><i></i><span id="maj">Dernière mise à jour : …</span></div>
+    </div>
+    <button class="go" id="btn" type="button">Actualiser</button>
+  </div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><b id="n-off">0</b><span>offre(s) à traiter</span></div>
+  <div class="tile"><b id="n-post">0</b><span>offre(s) où j'ai postulé</span></div>
+  <div class="tile"><b>6</b><span>foyers de l'enfance à contacter, de 8 à 33 minutes de route</span></div>
+</div>
+
+<main>
+  <div>
+    <section>
+      <h2>Offres du matin <small>Mises à jour chaque jour à 7 h 30</small></h2>
+      <div id="offres"><div class="empty">Chargement…</div></div>
+      <div id="masquees" style="margin-top:6px"></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Foyers de la zone <small>Temps de trajet en voiture depuis chez toi</small></h2>
+      <div id="foyers"></div>
+    </section>
+    <section>
+      <h2>Écrire à l'association <small>Seule adresse mail trouvée</small></h2>
+      <div class="mailbox">
+        <div><b>Sauvegarde des Yvelines</b><div class="mut">Association du Foyer Saint-Nicolas, Versailles</div>
+        <code id="mail">candidaturesauvegarde@seay.asso.fr</code></div>
+        <button class="copy" id="copy" type="button">Copier</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function pill(t,cls){ return el("span","pill"+(cls?" "+cls:""),String(t)); }
+
+/* Suivi et nom : gardés sur ce téléphone seulement (rien n'est envoyé sur internet) */
+const KS="veille-suivi-v1", KN="veille-nom-v1";
+function lire(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function ecrire(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+let SUIVI=lire(KS,{}), NOM=lire(KN,""), OFFRES=[], SHOW_HIDDEN=false;
+
+const FOYERS=[
+ {n:"Foyer Saint-Nicolas",v:"Mantes-la-Jolie · 3 km",m:8,t:"01 30 92 51 85",done:true},
+ {n:"ITEP Jeanne Chevillotte, unité enfants",v:"Les Mureaux · 21,5 km",m:27,t:"01 34 92 45 90",chk:true},
+ {n:"MECS Demain",v:"Poissy, rue de Villiers · 29,5 km",m:27,t:null},
+ {n:"Maison d'Enfants n°4",v:"Poissy, rue de Beauregard · 31 km",m:30,t:"01 30 65 88 34"},
+ {n:"Maison d'Enfants La Tournelle",v:"Vernouillet · 27,7 km",m:32,t:"01 39 65 64 39"},
+ {n:"ITEP Jeanne Chevillotte, unité adolescents",v:"Meulan · 23,2 km",m:33,t:"01 34 92 61 90",chk:true}
+];
+FOYERS.forEach(f=>{
+  const c=el("div","foyer");
+  const l=el("div"); const h=el("h3",null,f.n);
+  if(f.done) h.appendChild(el("span","done","déjà postulé"));
+  l.appendChild(h); l.appendChild(el("div","where",f.v)); c.appendChild(l);
+  const m=el("div","min",f.m+" min"); m.appendChild(el("small",null,"en voiture")); c.appendChild(m);
+  const bar=el("div","bar"); const i=el("i"); i.style.width=Math.round(f.m/35*100)+"%"; bar.appendChild(i); c.appendChild(bar);
+  const t=el("div","tel"); t.textContent=f.t?f.t:"Téléphone non trouvé";
+  if(f.chk) t.appendChild(el("span",null," · numéro de 2018, à vérifier"));
+  c.appendChild(t); $("foyers").appendChild(c);
+});
+
+async function copier(texte,btn,libelle){
+  try{ await navigator.clipboard.writeText(texte); btn.textContent="Copié"; }
+  catch(e){ btn.textContent="Sélectionne le texte"; }
+  setTimeout(()=>{btn.textContent=libelle},2000);
+}
+$("copy").addEventListener("click",()=>copier($("mail").textContent,$("copy"),"Copier"));
+
+const fr=iso=>String(iso).slice(8,10)+"/"+String(iso).slice(5,7);
+function slug(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"offre"; }
+function idOf(o){ return slug((o.employeur||"")+"-"+(o.titre||"")+"-"+(o.lieu||"")); }
+function planning(o){
+  if(o.dispo) return {txt:String(o.dispo),cls:String(o.dispo).startsWith("Libre")?"ok":(String(o.dispo).startsWith("Pas libre")?"bad":""),libre:String(o.dispo).startsWith("Libre")};
+  return {txt:"Dates non indiquées : planning à vérifier",cls:"",libre:null};
+}
+function texteCandidature(o,p){
+  const poste=o.titre?("« "+o.titre+" »"):"de veilleuse de nuit";
+  const ou=o.employeur?("au sein de "+o.employeur):"au sein de votre établissement";
+  const dispo=(p.libre&&o.debut)?("Je suis disponible sur la période du "+fr(o.debut)+" au "+fr(o.fin||o.debut)+"."):"Je suis disponible pour des vacations de nuit et je peux vous transmettre mon calendrier de disponibilités.";
+  return "Objet : Candidature "+(o.titre?"– "+o.titre:"de veilleuse de nuit")+"\n\n"+
+  "Madame, Monsieur,\n\n"+
+  "Veilleuse de nuit en protection de l'enfance depuis avril 2023, je compte 3 ans et 9 mois d'expérience, où j'assure la surveillance et la sécurité des enfants accueillis pendant la nuit. Je vous adresse ma candidature pour le poste "+poste+" "+ou+".\n\n"+
+  "Je suis véhiculée (permis B) et j'habite à Buchelay"+(o.trajet?" ("+o.trajet+" de route)":"")+". "+dispo+"\n\n"+
+  "Je reste à votre disposition pour échanger avec vous et vous remercie de l'attention portée à ma candidature.\n\n"+
+  "Cordialement,\n"+(NOM||"[ton nom]");
+}
+function setStatut(id,statut){
+  if(statut) SUIVI[id]={statut:statut,date:new Date().toISOString().slice(0,10)}; else delete SUIVI[id];
+  ecrire(KS,SUIVI); renderOffres();
+}
+function card(o){
+  const id=idOf(o), st=(SUIVI[id]&&SUIVI[id].statut)||null, p=planning(o);
+  const c=el("div","offer"+(p.libre===true?" ok":"")+(st==="postule"?" fait":""));
+  c.appendChild(el("h3",null,String(o.titre||"")));
+  c.appendChild(el("div","who",[o.employeur,o.lieu].filter(Boolean).join(" · ")));
+  const pills=el("div","pills");
+  [o.contrat,o.trajet,o.dates,o.publie].filter(Boolean).forEach(x=>pills.appendChild(pill(x)));
+  pills.appendChild(pill("Planning : "+p.txt,p.cls));
+  if(st==="postule") pills.appendChild(pill("Postulé le "+fr(SUIVI[id].date),"ok"));
+  c.appendChild(pills);
+  if(o.note) c.appendChild(el("div","note",String(o.note)));
+  const acts=el("div","acts");
+  if(/^https:\/\//.test(o.url||"")){ const a=el("a","see","Voir l'offre"); a.href=o.url; a.target="_blank"; a.rel="noopener"; acts.appendChild(a); }
+  const bc=el("button","b main","Texte de candidature"); bc.type="button"; acts.appendChild(bc);
+  if(st){ const b=el("button","b",st==="ignore"?"Remettre dans la liste":"Annuler « postulé »"); b.type="button"; b.addEventListener("click",()=>setStatut(id,null)); acts.appendChild(b); }
+  else{
+    const b1=el("button","b good","J'ai postulé"); b1.type="button"; b1.addEventListener("click",()=>setStatut(id,"postule"));
+    const b2=el("button","b","Pas intéressée"); b2.type="button"; b2.addEventListener("click",()=>setStatut(id,"ignore"));
+    acts.appendChild(b1); acts.appendChild(b2);
+  }
+  c.appendChild(acts);
+  const cand=el("div","cand"); cand.hidden=true;
+  const ta=el("textarea"); ta.value=texteCandidature(o,p); ta.setAttribute("aria-label","Texte de candidature");
+  const row=el("div","row");
+  const inp=el("input"); inp.type="text"; inp.placeholder="Ton prénom et nom"; inp.value=NOM; inp.setAttribute("aria-label","Ton nom pour la signature");
+  inp.addEventListener("input",()=>{ NOM=inp.value; ecrire(KN,NOM); ta.value=texteCandidature(o,p); });
+  const bcp=el("button","b main","Copier le texte"); bcp.type="button"; bcp.addEventListener("click",()=>copier(ta.value,bcp,"Copier le texte"));
+  row.appendChild(inp); row.appendChild(bcp); row.appendChild(el("span",null,"Ton nom reste sur ce téléphone. Relis avant d'envoyer."));
+  cand.appendChild(ta); cand.appendChild(row); c.appendChild(cand);
+  bc.addEventListener("click",()=>{ cand.hidden=!cand.hidden; bc.textContent=cand.hidden?"Texte de candidature":"Masquer le texte"; });
+  return c;
+}
+function renderOffres(){
+  const box=$("offres"); box.replaceChildren();
+  const all=OFFRES.map(o=>({o:o,st:(SUIVI[idOf(o)]&&SUIVI[idOf(o)].statut)||null}));
+  const a=all.filter(x=>!x.st), f=all.filter(x=>x.st==="postule"), h=all.filter(x=>x.st==="ignore");
+  $("n-off").textContent=String(a.length);
+  $("n-post").textContent=String(f.length);
+  if(!a.length) box.appendChild(el("div","empty",all.length?"Plus rien à traiter. La recherche repasse demain à 7 h 30.":"Aucune offre correspondante pour l'instant. La recherche repasse demain à 7 h 30."));
+  a.forEach(x=>box.appendChild(card(x.o))); f.forEach(x=>box.appendChild(card(x.o)));
+  const m=$("masquees"); m.replaceChildren();
+  if(h.length){
+    const b=el("button","linkbtn",(SHOW_HIDDEN?"Cacher les ":"Voir les ")+h.length+" offre(s) écartée(s)"); b.type="button";
+    b.addEventListener("click",()=>{ SHOW_HIDDEN=!SHOW_HIDDEN; renderOffres(); }); m.appendChild(b);
+    if(SHOW_HIDDEN){ const w=el("div"); w.style.marginTop="12px"; h.forEach(x=>w.appendChild(card(x.o))); m.appendChild(w); }
+  }
+}
+async function charger(){
+  try{
+    const r=await fetch("offres.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    OFFRES=Array.isArray(d.offres)?d.offres.slice().sort((a,b)=>(b.rang||0)-(a.rang||0)):[];
+    const m=d.maj||{}; $("maj").textContent=m.date?("Mise à jour du "+m.date+(m.resume?" · "+m.resume:"")):"Pas encore de mise à jour.";
+    renderOffres();
+  }catch(e){
+    $("offres").replaceChildren(el("div","empty","Je n'arrive pas à charger la liste. Vérifie ta connexion puis appuie sur Actualiser."));
+  }
+}
+$("btn").addEventListener("click",async()=>{ const b=$("btn"); b.disabled=true; b.textContent="Chargement…"; await charger(); b.disabled=false; b.textContent="Actualiser"; });
+charger();
+if("serviceWorker" in navigator){ addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
+</script>
+</body>
+</html>
