@@ -1,7 +1,7 @@
 {
   "maj": {
-    "date": "18/12/2026",
-    "resume": "1 offre dans la zone, aucun CDD ni vacation en foyer de l'enfance pour l'instant"
+    "date": "19/12/2026",
+    "resume": "1 offre(s) trouvée(s) par la recherche automatique, à vérifier"
   },
   "offres": [
     {
@@ -13,6 +13,20 @@
       "note": "Remplacement temporaire (congé de paternité). Internat scolaire, pas un foyer de l'enfance. Trajet exact à vérifier. Dates non indiquées.",
       "url": "https://candidat.francetravail.fr/offres/recherche?lieux=78361&motsCles=veilleur+de+nuit&rayon=30&tri=1&typeContrat=CDD",
       "rang": 1
+    },
+    {
+      "titre": "Agent de Production H/F",
+      "employeur": "Aquila RH",
+      "lieu": "Mantes-la-Jolie",
+      "contrat": "Intérim",
+      "horaires": "Nuit",
+      "publie": "il y a 13 jours",
+      "url": "https://www.hellowork.com/fr-fr/emplois/86226466.html",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Opérations de fabrication, assemblage et contrôle qualité sur site industriel en équipe de nuit (21h00 - 6h00) ; débutant accepté, aucun diplôme exigé.",
+      "rang": 0,
+      "ajout": "19/12/2026",
+      "auto": true,
+      "source": "gemini"
     }
   ]
 }
