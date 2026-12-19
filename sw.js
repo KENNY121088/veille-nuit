@@ -1,5 +1,5 @@
 // Change ce numéro à chaque nouvelle version : l'appli installée se met à jour toute seule.
-const CACHE = "veille-v2";
+const CACHE = "veille-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
