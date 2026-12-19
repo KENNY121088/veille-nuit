@@ -97,6 +97,17 @@ section+section{margin-top:32px}
 .mailbox code{display:block;margin-top:6px;font:500 15px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 .copy{font:700 15px var(--f-d);background:var(--night);color:#fff;border:0;border-radius:12px;padding:10px 20px;cursor:pointer}
 .copy:hover{background:var(--night2)}
+.acts{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:240px}
+.go2{font:600 15px var(--f-b);background:transparent;color:#f2f4ff;border:1.5px solid rgba(242,244,255,.45);border-radius:14px;padding:12px 20px;cursor:pointer}
+.go2:hover{background:rgba(255,255,255,.08)}
+.nmsg{margin:0;font-size:14px;color:#dfe4ff;max-width:280px}.nmsg:empty{display:none}
+.codebox{max-width:1400px;margin:18px auto 0;padding:0 clamp(16px,4vw,56px)}
+.codebox>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;box-shadow:0 10px 30px rgba(10,16,50,.12)}
+.codebox h3{margin:0 0 4px;font:700 18px var(--f-d)}.codebox p{margin:0 0 10px;color:var(--mut)}
+.codebox textarea{width:100%;min-height:90px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace;color:inherit;resize:vertical}
+.codebox .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.codebox button{font:700 15px var(--f-d);border-radius:12px;padding:12px 20px;cursor:pointer;border:0}
+.codebox .c1{background:var(--amber);color:var(--amber-ink)}.codebox .c2{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -108,9 +119,18 @@ section+section{margin-top:32px}
       <p>Veilleuse et surveillante de nuit en foyer. CDD, vacations et intérim, jamais de CDI. De Buchelay jusqu'à Poissy.</p>
       <div class="maj"><i></i><span id="maj">Dernière mise à jour : …</span></div>
     </div>
-    <button class="go" id="btn" type="button">Actualiser</button>
+    <div class="acts"><button class="go" id="btn" type="button">Actualiser</button>
+    <button class="go2" id="notif" type="button" hidden>Activer les notifications</button>
+    <p class="nmsg" id="nmsg" role="status"></p></div>
   </div>
 </header>
+
+<div class="codebox" id="codeBox" hidden><div>
+  <h3>Dernière étape</h3>
+  <p>Appuie sur « Copier le code », puis colle-le dans ta conversation avec Claude. C'est à faire une seule fois.</p>
+  <textarea id="codeTxt" readonly aria-label="Code des notifications"></textarea>
+  <div class="row"><button class="c1" id="codeCopy" type="button">Copier le code</button><button class="c2" id="codeClose" type="button">Fermer</button></div>
+</div></div>
 
 <div class="tiles">
   <div class="tile"><b id="n-off">0</b><span>offre(s) à traiter</span></div>
@@ -263,7 +283,34 @@ async function charger(){
 }
 $("btn").addEventListener("click",async()=>{ const b=$("btn"); b.disabled=true; b.textContent="Chargement…"; await charger(); b.disabled=false; b.textContent="Actualiser"; });
 charger();
-if("serviceWorker" in navigator){ addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
+/* ---- Notifications ---- */
+const VAPID="BKB3fIeYxdMIZPyC68kKS52IDgqwtzvRk2d8Ih3VsQh5_RJIBh3VkYYWxYvHUA8G4h33K_WGeAQ6DDqOSUIzItY";
+const b64=x=>{const p="=".repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const say=t=>{$("nmsg").textContent=t};
+const copierCode=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=$("codeTxt");a.focus();a.select();try{return document.execCommand("copy")}catch(x){return false}}};
+const showCode=sub=>{$("codeTxt").value=JSON.stringify(sub);$("codeBox").hidden=false;$("codeBox").scrollIntoView({block:"center",behavior:"smooth"})};
+$("codeCopy").addEventListener("click",async()=>{const ok=await copierCode($("codeTxt").value);$("codeCopy").textContent=ok?"Code copié ✓":"Sélectionne le code et copie-le";setTimeout(()=>{$("codeCopy").textContent="Copier le code"},2500)});
+$("codeClose").addEventListener("click",()=>{$("codeBox").hidden=true});
+const effacerPastille=()=>{try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}catch(e){}};
+effacerPastille();document.addEventListener("visibilitychange",()=>{if(!document.hidden)effacerPastille()});addEventListener("focus",effacerPastille);
+if("serviceWorker" in navigator){
+  const nb=$("notif");nb.hidden=false;
+  navigator.serviceWorker.ready.then(r=>r.pushManager&&r.pushManager.getSubscription()).then(sub=>{if(sub)nb.textContent="Notifications activées"}).catch(()=>{});
+  nb.addEventListener("click",async()=>{
+    try{
+      if(!("PushManager" in window)||!("Notification" in window)){say("Les notifications ne marchent que dans l'appli installée sur l'écran d'accueil.");return}
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){say("Notifications refusées : autorise-les dans les réglages, puis réessaie.");return}
+      const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+      nb.textContent="Notifications activées";say("");showCode(sub);
+    }catch(e){say("Impossible d'activer les notifications : "+(e&&e.message?e.message:"erreur inconnue"))}
+  });
+  /* Mise à jour automatique : la page se recharge quand une nouvelle version arrive */
+  const had=!!navigator.serviceWorker.controller;let recharge=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!recharge){recharge=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+}
 </script>
 </body>
 </html>
