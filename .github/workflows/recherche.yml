@@ -1,0 +1,47 @@
+name: Recherche du matin (secours)
+on:
+  schedule:
+    # 7h30 UTC = 8h30 a Paris en hiver (9h30 en ete), soit au moins une heure apres la recherche de Claude (7h30 Paris).
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+    inputs:
+      forcer:
+        description: 'Lancer meme si Claude a deja cherche'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: recherche
+jobs:
+  chercher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Chercher de nouvelles offres
+        run: node recherche.js
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEBUG: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          FORCER: ${{ inputs.forcer && '1' || '0' }}
+      - name: Enregistrer
+        id: save
+        run: |
+          if git diff --quiet offres.json; then echo "rien=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "Recherche automatique"
+          git config user.email "actions@users.noreply.github.com"
+          git add offres.json
+          git commit -m "Nouvelles offres (recherche automatique)"
+          git push
+      - name: Prevenir le telephone
+        if: steps.save.outputs.rien != '1'
+        run: |
+          npm install web-push@3.6.7 --no-save
+          node notify.js
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

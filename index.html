@@ -97,7 +97,7 @@ section+section{margin-top:32px}
 .mailbox code{display:block;margin-top:6px;font:500 15px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 .copy{font:700 15px var(--f-d);background:var(--night);color:#fff;border:0;border-radius:12px;padding:10px 20px;cursor:pointer}
 .copy:hover{background:var(--night2)}
-.acts{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:240px}
+.hacts{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:240px}
 .go2{font:600 15px var(--f-b);background:transparent;color:#f2f4ff;border:1.5px solid rgba(242,244,255,.45);border-radius:14px;padding:12px 20px;cursor:pointer}
 .go2:hover{background:rgba(255,255,255,.08)}
 .nmsg{margin:0;font-size:14px;color:#dfe4ff;max-width:280px}.nmsg:empty{display:none}
@@ -108,6 +108,16 @@ section+section{margin-top:32px}
 .codebox .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
 .codebox button{font:700 15px var(--f-d);border-radius:12px;padding:12px 20px;cursor:pointer;border:0}
 .codebox .c1{background:var(--amber);color:var(--amber-ink)}.codebox .c2{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.newbar{max-width:1500px;margin:18px auto 0;padding:0 clamp(16px,4vw,56px)}
+.newbar button{width:100%;display:flex;align-items:center;gap:12px;background:var(--ok-bg);color:var(--ok);border:0;border-radius:16px;padding:14px 20px;font:700 17px var(--f-d);cursor:pointer;text-align:left}
+.newbar b{background:var(--ok);color:#fff;border-radius:99px;min-width:32px;padding:3px 10px;text-align:center;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tab{font:600 15px var(--f-b);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 18px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--night2);color:#fff;border-color:transparent}
+.tab .nb{display:inline-block;margin-left:6px;background:var(--ok);color:#fff;border-radius:99px;padding:0 8px;font-size:13px}
+.offer.neuf{background:#e8f7ee;border-color:#bfe6cf}
+@media (prefers-color-scheme:dark){.offer.neuf{background:#13382a;border-color:#1f5a43}}
+.neufpill{background:var(--ok);color:#fff;border-color:transparent;font-weight:700}
 </style>
 </head>
 <body>
@@ -119,7 +129,7 @@ section+section{margin-top:32px}
       <p>Veilleuse de nuit, agent d'accueil et autres postes de nuit, sans diplôme, débutants acceptés. CDD, vacations et intérim, jamais de CDI. De Buchelay jusqu'à Poissy.</p>
       <div class="maj"><i></i><span id="maj">Dernière mise à jour : …</span></div>
     </div>
-    <div class="acts"><button class="go" id="btn" type="button">Actualiser</button>
+    <div class="hacts"><button class="go" id="btn" type="button">Actualiser</button>
     <button class="go2" id="notif" type="button" hidden>Activer les notifications</button>
     <p class="nmsg" id="nmsg" role="status"></p></div>
   </div>
@@ -132,6 +142,8 @@ section+section{margin-top:32px}
   <div class="row"><button class="c1" id="codeCopy" type="button">Copier le code</button><button class="c2" id="codeClose" type="button">Fermer</button></div>
 </div></div>
 
+<div class="newbar" id="newbar" hidden><button type="button" id="newbtn"><b id="n-new">0</b><span id="newtxt">nouvelle offre pas encore regardée</span></button></div>
+
 <div class="tiles">
   <div class="tile"><b id="n-off">0</b><span>offre(s) à traiter</span></div>
   <div class="tile"><b id="n-post">0</b><span>offre(s) où j'ai postulé</span></div>
@@ -142,6 +154,7 @@ section+section{margin-top:32px}
   <div>
     <section>
       <h2>Offres du matin <small>Mises à jour chaque jour à 7 h 30</small></h2>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" id="tab-all" type="button" aria-selected="true">Toutes</button><button class="tab" role="tab" id="tab-new" type="button" aria-selected="false">Nouveaux<span class="nb" id="tab-nb" hidden>0</span></button></div>
       <div id="offres"><div class="empty">Chargement…</div></div>
       <div id="masquees" style="margin-top:6px"></div>
     </section>
@@ -168,10 +181,16 @@ function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.clas
 function pill(t,cls){ return el("span","pill"+(cls?" "+cls:""),String(t)); }
 
 /* Suivi et nom : gardés sur ce téléphone seulement (rien n'est envoyé sur internet) */
-const KS="veille-suivi-v1", KN="veille-nom-v1";
+const KS="veille-suivi-v1", KN="veille-nom-v1", KV="veille-vues-v1";
 function lire(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
 function ecrire(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-let SUIVI=lire(KS,{}), NOM=lire(KN,""), OFFRES=[], SHOW_HIDDEN=false;
+let SUIVI=lire(KS,{}), NOM=lire(KN,""), VUES=lire(KV,{}), OFFRES=[], SHOW_HIDDEN=false, ONGLET="all";
+function estNeuf(o){ const id=idOf(o); return !VUES[id] && !(SUIVI[id]&&SUIVI[id].statut); }
+function majCompteurs(){ const nNew=OFFRES.filter(estNeuf).length;
+  $("newbar").hidden=!nNew; $("n-new").textContent=String(nNew);
+  $("newtxt").textContent=nNew>1?"nouvelles offres pas encore regardées":"nouvelle offre pas encore regardée";
+  $("tab-nb").hidden=!nNew; $("tab-nb").textContent=String(nNew); return nNew; }
+function marquerVu(o,c){ const id=idOf(o); if(VUES[id]) return; VUES[id]=1; ecrire(KV,VUES); c.classList.remove("neuf"); const np=c.querySelector(".neufpill"); if(np) np.remove(); majCompteurs(); }
 
 const FOYERS=[
  {n:"Foyer Saint-Nicolas",v:"Mantes-la-Jolie · 3 km",m:8,t:"01 30 92 51 85",done:true},
@@ -209,11 +228,12 @@ function planning(o){
 }
 function texteCandidature(o,p){
   const poste=o.titre?("« "+o.titre+" »"):"de veilleuse de nuit";
+  const veille=/veill|surveill/i.test(o.titre||"");
   const ou=o.employeur?("au sein de "+o.employeur):"au sein de votre établissement";
-  const dispo=(p.libre&&o.debut)?("Je suis disponible sur la période du "+fr(o.debut)+" au "+fr(o.fin||o.debut)+"."):"Je suis disponible pour des vacations de nuit et je peux vous transmettre mon calendrier de disponibilités.";
+  const dispo=(p.libre&&o.debut)?("Je suis disponible sur la période du "+fr(o.debut)+" au "+fr(o.fin||o.debut)+"."):(veille?"Je suis disponible pour des vacations de nuit et je peux":"Je suis disponible rapidement et je peux vous transmettre mon calendrier de disponibilités.");
   return "Objet : Candidature "+(o.titre?"– "+o.titre:"de veilleuse de nuit")+"\n\n"+
   "Madame, Monsieur,\n\n"+
-  "Veilleuse de nuit en protection de l'enfance depuis avril 2023, je compte 3 ans et 9 mois d'expérience, où j'assure la surveillance et la sécurité des enfants accueillis pendant la nuit. Je vous adresse ma candidature pour le poste "+poste+" "+ou+".\n\n"+
+  (veille?"Veilleuse de nuit en protection de l'enfance depuis avril 2023, je compte 3 ans et 9 mois d'expérience, où j'assure la surveillance et la sécurité des enfants accueillis pendant la nuit.":"Veilleuse de nuit en protection de l'enfance depuis avril 2023, j'ai l'habitude de l'accueil du public, du travail en équipe et des horaires décalés. Sérieuse, ponctuelle et à l'écoute, je m'adapte vite à un nouveau poste.")+" Je vous adresse ma candidature pour le poste "+poste+" "+ou+".\n\n"+
   "Je suis véhiculée (permis B) et j'habite à Buchelay"+(o.trajet?" ("+o.trajet+" de route)":"")+". "+dispo+"\n\n"+
   "Je reste à votre disposition pour échanger avec vous et vous remercie de l'attention portée à ma candidature.\n\n"+
   "Cordialement,\n"+(NOM||"[ton nom]");
@@ -224,10 +244,13 @@ function setStatut(id,statut){
 }
 function card(o){
   const id=idOf(o), st=(SUIVI[id]&&SUIVI[id].statut)||null, p=planning(o);
-  const c=el("div","offer"+(p.libre===true?" ok":"")+(st==="postule"?" fait":""));
+  const neuf=estNeuf(o);
+  const c=el("div","offer"+(p.libre===true?" ok":"")+(st==="postule"?" fait":"")+(neuf?" neuf":""));
+  if(neuf) c.addEventListener("click",()=>marquerVu(o,c));
   c.appendChild(el("h3",null,String(o.titre||"")));
   c.appendChild(el("div","who",[o.employeur,o.lieu].filter(Boolean).join(" · ")));
   const pills=el("div","pills");
+  if(neuf) pills.appendChild(pill("Nouveau","neufpill"));
   [o.contrat,o.trajet,o.dates,o.publie].filter(Boolean).forEach(x=>pills.appendChild(pill(x)));
   pills.appendChild(pill("Planning : "+p.txt,p.cls));
   if(st==="postule") pills.appendChild(pill("Postulé le "+fr(SUIVI[id].date),"ok"));
@@ -257,6 +280,13 @@ function card(o){
 function renderOffres(){
   const box=$("offres"); box.replaceChildren();
   const all=OFFRES.map(o=>({o:o,st:(SUIVI[idOf(o)]&&SUIVI[idOf(o)].statut)||null}));
+  const nNew=majCompteurs();
+  $("tab-all").setAttribute("aria-selected",String(ONGLET==="all")); $("tab-new").setAttribute("aria-selected",String(ONGLET==="new"));
+  if(ONGLET==="new"){
+    if(!nNew) box.appendChild(el("div","empty","Rien de nouveau : tu as tout regardé."));
+    all.filter(x=>estNeuf(x.o)).forEach(x=>box.appendChild(card(x.o)));
+    $("masquees").replaceChildren(); return;
+  }
   const a=all.filter(x=>!x.st), f=all.filter(x=>x.st==="postule"), h=all.filter(x=>x.st==="ignore");
   $("n-off").textContent=String(a.length);
   $("n-post").textContent=String(f.length);
@@ -283,6 +313,9 @@ async function charger(){
 }
 $("btn").addEventListener("click",async()=>{ const b=$("btn"); b.disabled=true; b.textContent="Chargement…"; await charger(); b.disabled=false; b.textContent="Actualiser"; });
 charger();
+$("tab-all").addEventListener("click",()=>{ONGLET="all";renderOffres()});
+$("tab-new").addEventListener("click",()=>{ONGLET="new";renderOffres()});
+$("newbtn").addEventListener("click",()=>{ONGLET="new";renderOffres();$("offres").scrollIntoView({behavior:"smooth",block:"start"})});
 /* ---- Notifications ---- */
 const VAPID="BKB3fIeYxdMIZPyC68kKS52IDgqwtzvRk2d8Ih3VsQh5_RJIBh3VkYYWxYvHUA8G4h33K_WGeAQ6DDqOSUIzItY";
 const b64=x=>{const p="=".repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
