@@ -1,7 +1,7 @@
 {
   "maj": {
-    "date": "19/12/2026",
-    "resume": "1 offre(s) trouvée(s) par la recherche automatique, à vérifier"
+    "date": "24/12/2026",
+    "resume": "5 offre(s) trouvée(s) par la recherche automatique, à vérifier"
   },
   "offres": [
     {
@@ -25,6 +25,76 @@
       "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Opérations de fabrication, assemblage et contrôle qualité sur site industriel en équipe de nuit (21h00 - 6h00) ; débutant accepté, aucun diplôme exigé.",
       "rang": 0,
       "ajout": "19/12/2026",
+      "auto": true,
+      "source": "gemini"
+    },
+    {
+      "titre": "Employé Polyvalent de Restauration (F/H) - Nuit",
+      "employeur": "ESSO ROSNY SUR SEINE / Areas",
+      "lieu": "Rosny-sur-Seine",
+      "contrat": "CDD",
+      "horaires": "Nuit",
+      "publie": "il y a 13 jours",
+      "url": "https://candidat.francetravail.fr/offres/recherche/detail/217PDCR",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Accueil, encaissement, préparation de sandwiches et viennoiseries ainsi qu'entretien des locaux en station-service d'autoroute ; débutant accepté et horaires de nuit valorisés.",
+      "rang": 0,
+      "ajout": "24/12/2026",
+      "auto": true,
+      "source": "gemini"
+    },
+    {
+      "titre": "Agent accueil polyvalent H/F",
+      "employeur": "Centre Hospitalier Privé du Montgardé (Vivalto Santé)",
+      "lieu": "Aubergenville",
+      "contrat": "CDD",
+      "horaires": "Jour",
+      "publie": "il y a 6 jours",
+      "url": "https://vivalto-sante.mstaff.co/offres/112483",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Accueil et admission des patients aux urgences, en ambulatoire et en hospitalisation ainsi que gestion administrative ; sans diplôme exigé.",
+      "rang": 0,
+      "ajout": "24/12/2026",
+      "auto": true,
+      "source": "gemini"
+    },
+    {
+      "titre": "REMPLACEMENT - Agent d'accueil et de traitement du courrier (H/F)",
+      "employeur": "Communauté urbaine Grand Paris Seine & Oise",
+      "lieu": "Aubergenville",
+      "contrat": "CDD",
+      "horaires": "Jour",
+      "publie": "il y a 6 jours",
+      "url": "https://gpseo.fr/",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien non vérifié). Accueil physique et téléphonique du public, orientation des usagers et traitement du courrier administratif ; poste de catégorie C sans diplôme requis.",
+      "rang": 0,
+      "ajout": "24/12/2026",
+      "auto": true,
+      "source": "gemini"
+    },
+    {
+      "titre": "Veilleur(euse) de nuit F/H - CDD Remplacement",
+      "employeur": "HAPPY SENIOR / Odalys Groupe",
+      "lieu": "Conflans-Sainte-Honorine",
+      "contrat": "CDD",
+      "horaires": "Nuit",
+      "publie": "il y a 4 jours",
+      "url": "https://recrutement.odalys-groupe.com/",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Surveillance nocturne, rondes de sécurité et assistance aux résidents seniors en cas d'urgence ; débutant accepté et aucune formation spécifique exigée.",
+      "rang": 0,
+      "ajout": "24/12/2026",
+      "auto": true,
+      "source": "gemini"
+    },
+    {
+      "titre": "Surveillant de Nuit H/F",
+      "employeur": "MEDICOOP France",
+      "lieu": "Versailles",
+      "contrat": "Intérim",
+      "horaires": "Nuit",
+      "publie": "il y a 9 jours",
+      "url": "https://medicoop-france.fr/",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Rondes de surveillance, sécurisation des locaux et présence rassurante auprès des résidents en structures médico-sociales du secteur ; sans diplôme exigé.",
+      "rang": 0,
+      "ajout": "24/12/2026",
       "auto": true,
       "source": "gemini"
     }
