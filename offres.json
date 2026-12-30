@@ -1,7 +1,7 @@
 {
   "maj": {
-    "date": "24/12/2026",
-    "resume": "5 offre(s) trouvée(s) par la recherche automatique, à vérifier"
+    "date": "30/12/2026",
+    "resume": "1 offre(s) trouvée(s) par la recherche automatique, à vérifier"
   },
   "offres": [
     {
@@ -95,6 +95,20 @@
       "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Rondes de surveillance, sécurisation des locaux et présence rassurante auprès des résidents en structures médico-sociales du secteur ; sans diplôme exigé.",
       "rang": 0,
       "ajout": "24/12/2026",
+      "auto": true,
+      "source": "gemini"
+    },
+    {
+      "titre": "Agent Educatif de Nuit F/H",
+      "employeur": "Département des Yvelines (Maison de l'Enfance des Yvelines - MEY)",
+      "lieu": "Mantes-la-Jolie",
+      "contrat": "CDD",
+      "horaires": "Nuit",
+      "publie": "il y a 20 jours",
+      "url": "https://postuler.yvelines.fr/offre-de-emploi/emploi-agent-educatif-de-nuit-f-h_8537.aspx",
+      "note": "Trouvée par la recherche automatique, à vérifier (lien vérifié en ligne). Accompagnement et surveillance de nuit d'un groupe d'enfants accueillis d'urgence, maintien du calme et transmissions, sans diplôme exigé et aucun permis obligatoire.",
+      "rang": 0,
+      "ajout": "30/12/2026",
       "auto": true,
       "source": "gemini"
     }
